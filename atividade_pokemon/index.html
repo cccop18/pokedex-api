@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex - Guia Visual</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos Globais e Fundo */
+        body {
+            background: radial-gradient(circle at center, #1a3c5b 0%, #0d1b2a 100%);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #fca311;
+            text-shadow: 0 0 10px rgba(252, 163, 17, 0.5);
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        /* Barra de Busca */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 40px;
+            margin-top: 20px;
+            z-index: 10;
+        }
+
+        .search-container input {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid #48cae4;
+            background: rgba(13, 27, 42, 0.8);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            outline: none;
+            box-shadow: 0 0 15px rgba(72, 202, 228, 0.3);
+        }
+
+        .search-container button {
+            padding: 10px 25px;
+            border-radius: 20px;
+            border: none;
+            background: #fca311;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(252, 163, 17, 0.5);
+            transition: transform 0.2s;
+        }
+
+        .search-container button:hover {
+            transform: scale(1.05);
+        }
+
+        #mensagemErro {
+            color: #ff4d4d;
+            text-shadow: 0 0 5px red;
+            margin-top: -20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        /* Layout em Grid do Dashboard */
+        .dashboard {
+            display: none; /* Fica oculto até buscar */
+            grid-template-columns: 280px 320px 280px;
+            grid-template-areas:
+                "nome   imagem id"
+                "tipo   imagem peso"
+                ".      altura .";
+            gap: 20px;
+            align-items: center;
+            justify-items: center;
+        }
+
+        /* Estilo dos Cards de Informação */
+        .info-box {
+            background: rgba(13, 27, 42, 0.7);
+            border-radius: 15px;
+            padding: 15px 25px;
+            width: 100%;
+            position: relative;
+            backdrop-filter: blur(5px);
+            text-align: center;
+        }
+
+        /* Cores Neon das Bordas */
+        .border-cyan {
+            border: 2px solid #48cae4;
+            box-shadow: 0 0 15px rgba(72, 202, 228, 0.4), inset 0 0 10px rgba(72, 202, 228, 0.2);
+        }
+        .border-yellow {
+            border: 2px solid #fca311;
+            box-shadow: 0 0 15px rgba(252, 163, 17, 0.4), inset 0 0 10px rgba(252, 163, 17, 0.2);
+        }
+
+        /* Títulos e Valores dentro dos Cards */
+        .info-title {
+            font-size: 1rem;
+            color: #e0e0e0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .info-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 0;
+            text-transform: capitalize;
+        }
+
+        .code-label {
+            background: #000;
+            color: #48cae4;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid #48cae4;
+        }
+
+        /* Círculo Central da Imagem */
+        .image-container {
+            grid-area: imagem;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 4px solid #48cae4;
+            box-shadow: 0 0 40px rgba(72, 202, 228, 0.6), inset 0 0 40px rgba(72, 202, 228, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: radial-gradient(circle, rgba(72,202,228,0.2) 0%, transparent 70%);
+        }
+
+        .image-container img {
+            width: 200px;
+            height: 200px;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 20px;
+            color: #48cae4;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        /* Posicionamento no Grid */
+        #card-nome { grid-area: nome; }
+        #card-id { grid-area: id; }
+        #card-tipo { grid-area: tipo; }
+        #card-peso { grid-area: peso; }
+        #card-altura { grid-area: altura; width: 80%; }
+
+        /* Responsividade para telas menores */
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "imagem"
+                    "nome"
+                    "id"
+                    "tipo"
+                    "peso"
+                    "altura";
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>EXPLORANDO DADOS DA POKÉAPI</h1>
+    <p>Guia Visual Interativo</p>
+
+    <div class="search-container">
+        <input type="text" id="inputPokemon" placeholder="Digite o nome (ex: pikachu)">
+        <button id="btnBuscar">BUSCAR</button>
+    </div>
+    
+    <div id="mensagemErro">Pokémon não encontrado! Tente novamente.</div>
+
+    <div class="dashboard" id="areaResultado">
+        
+        <div class="info-box border-cyan" id="card-nome">
+            <div class="info-title"><i class="bi bi-person-fill"></i> NOME DO POKÉMON</div>
+            <p class="info-value" id="nomePokemon">Pikachu</p>
+            <div class="code-label">dados.name</div>
+        </div>
+
+        <div class="info-box border-yellow" id="card-id">
+            <div class="info-title"><i class="bi bi-info-circle"></i> ID</div>
+            <p class="info-value" id="idPokemon">#025</p>
+            <div class="code-label">dados.id</div>
+        </div>
+
+        <div class="image-container">
+            <img id="imgPokemon" src="" alt="Pokémon">
+            <div class="image-label">Frente Padrão</div>
+        </div>
+
+        <div class="info-box border-cyan" id="card-tipo">
+            <div class="info-title"><i class="bi bi-lightning-fill text-warning"></i> TIPO DO POKÉMON</div>
+            <p class="info-value" id="tipoPokemon">Eletrico</p>
+            <div class="code-label">dados.types[0].type.name</div>
+        </div>
+
+        <div class="info-box border-yellow" id="card-peso">
+            <div class="info-title"><i class="bi bi-speedometer"></i> PESO</div>
+            <p class="info-value" id="pesoPokemon">6.0kg</p>
+            <div class="code-label">dados.weight</div>
+        </div>
+
+        <div class="info-box border-cyan" id="card-altura">
+            <div class="info-title"><i class="bi bi-rulers"></i> ALTURA</div>
+            <p class="info-value" id="alturaPokemon">0.4m</p>
+            <div class="code-label">dados.height</div>
+        </div>
+
+    </div>
+
+    <script>
+        const inputPokemon = document.getElementById('inputPokemon');
+        const btnBuscar = document.getElementById('btnBuscar');
+        const areaResultado = document.getElementById('areaResultado');
+        const mensagemErro = document.getElementById('mensagemErro');
+
+        // Dicionário simples para traduzir alguns tipos para Português
+        const traduzirTipo = {
+            'electric': 'Elétrico', 'fire': 'Fogo', 'water': 'Água', 'grass': 'Grama',
+            'bug': 'Inseto', 'normal': 'Normal', 'poison': 'Venenoso', 'ground': 'Terra',
+            'flying': 'Voador', 'psychic': 'Psíquico', 'rock': 'Pedra', 'ghost': 'Fantasma',
+            'ice': 'Gelo', 'dragon': 'Dragão', 'dark': 'Sombrio', 'steel': 'Aço', 'fairy': 'Fada'
+        };
+
+        function buscarDadosPokemon() {
+            const nome = inputPokemon.value.trim().toLowerCase();
+            if (nome === '') return;
+
+            mensagemErro.style.display = 'none';
+            areaResultado.style.display = 'none';
+
+            fetch(`https://pokeapi.co/api/v2/pokemon/${nome}`)
+                .then(resposta => {
+                    if (!resposta.ok) throw new Error('Erro');
+                    return resposta.json();
+                })
+                .then(dados => {
+                    // Preenchendo os dados
+                    document.getElementById('nomePokemon').textContent = dados.name;
+                    
+                    // Formata o ID para ter 3 dígitos
+                    document.getElementById('idPokemon').textContent = '#' + dados.id.toString().padStart(3, '0');
+                    
+                    // A API retorna altura em decímetros 
+                    document.getElementById('alturaPokemon').textContent = (dados.height / 10).toFixed(1) + 'm';
+                    
+                    // A API retorna peso em hectogramas
+                    document.getElementById('pesoPokemon').textContent = (dados.weight / 10).toFixed(1) + 'kg';
+                    
+                    // Pega o tipo e tenta traduzir
+                    const tipoIngles = dados.types[0].type.name;
+                    document.getElementById('tipoPokemon').textContent = traduzirTipo[tipoIngles] || tipoIngles;
+                    
+                    // Imagem
+                    document.getElementById('imgPokemon').src = dados.sprites.front_default;
+
+                    // Display para mostrar o dashboard
+                    areaResultado.style.display = 'grid';
+                })
+                .catch(erro => {
+                    mensagemErro.style.display = 'block';
+                });
+        }
+
+        btnBuscar.addEventListener('click', buscarDadosPokemon);
+        inputPokemon.addEventListener('keypress', e => { if (e.key === 'Enter') buscarDadosPokemon(); });
+    </script>
+</body>
+</html>
